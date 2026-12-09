@@ -2,12 +2,12 @@
 
 # 🟢 Node.js Practice
 
-**Node.js and JavaScript assignments, from language basics to a REST API built on the core `http` module, with no frameworks.**
+**Node.js and JavaScript assignments, from language basics and Node internals to REST APIs built on the core `http` module and on Express.js.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
 ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
-![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?style=for-the-badge)
 
 </div>
 
@@ -18,6 +18,7 @@
 - [📁 Project structure](#-project-structure)
 - [🧩 Assignment 1: JavaScript fundamentals](#-assignment-1-javascript-fundamentals)
 - [⚙️ Assignment 2: Node.js core modules and an HTTP API](#️-assignment-2-nodejs-core-modules-and-an-http-api)
+- [🚂 Assignment 3: Node internals and an Express CRUD API](#-assignment-3-node-internals-and-an-express-crud-api)
 - [🚀 Getting started](#-getting-started)
 - [🧪 Testing the API](#-testing-the-api)
 
@@ -37,6 +38,13 @@ nodejs-practice/
 │   │   ├── server.js   # 🌐 CRUD API on the http module
 │   │   └── users.json  # 💾 File-based "database"
 │   └── bonus.js        # 🏆 LeetCode: Kth Missing Positive Number
+├── 📂 assignment3/
+│   ├── part1/
+│   │   └── answers.md  # 6 questions on Node internals
+│   ├── part2/
+│   │   ├── server.js   # 🚂 CRUD API on Express 5
+│   │   └── users.json  # 💾 File-based "database"
+│   └── bonus.js        # 🏆 LeetCode: Longest Common Prefix
 └── package.json
 ```
 
@@ -146,6 +154,64 @@ Content-Type: application/json
 
 ---
 
+## 🚂 Assignment 3: Node internals and an Express CRUD API
+
+### 🧠 Part 1: Node internals
+
+📄 [`assignment3/part1/answers.md`](assignment3/part1/answers.md)
+
+| # | Question |
+|:-:|----------|
+| 1 | 🔄 What is the Node.js event loop? |
+| 2 | 📚 What is libuv and what role does it play? |
+| 3 | ⚙️ How does Node.js handle asynchronous operations under the hood? |
+| 4 | 🥞 Call stack vs event queue vs event loop |
+| 5 | 🧵 The thread pool and `UV_THREADPOOL_SIZE` |
+| 6 | 🚦 Blocking vs non-blocking code |
+
+### 🌐 Part 2: Users CRUD API with Express
+
+📄 [`assignment3/part2/server.js`](assignment3/part2/server.js)
+
+A REST API built with **Express 5**. Every request reads and writes [`users.json`](assignment3/part2/users.json) through `fs/promises`; no user data is kept in memory between requests.
+
+| Method | Endpoint | Description | Success | Errors |
+|:------:|----------|-------------|:-------:|:------:|
+| 🟡 `POST` | `/user` | Add a user (email must be unique) | `201` | `400` `409` |
+| 🔵 `PATCH` | `/user/:id` | Update a user's name, age or email | `200` | `400` `404` `409` |
+| 🔴 `DELETE` | `/user{/:id}` | Delete a user, ID from params or body | `200` | `404` |
+| 🟢 `GET` | `/user/getByName?name=` | Get a user by name | `200` | `404` |
+| 🟢 `GET` | `/user` | Get all users | `200` | `500` |
+| 🟢 `GET` | `/user/filter?minAge=` | Get users at or above a minimum age | `200` | `400` `404` |
+| 🟢 `GET` | `/user/:id` | Get one user by ID | `200` | `404` |
+
+**📝 Notes**
+
+- `/user/getByName` and `/user/filter` are registered **before** `/user/:id`, so Express doesn't read `getByName` or `filter` as an ID.
+- `{/:id}` is Express 5 syntax for an optional route segment.
+- Email checks ignore case. A bad JSON body returns `400`.
+
+<details>
+<summary>📨 Example requests and responses</summary>
+
+| Request | Response |
+|---------|----------|
+| `POST /user` `{"name":"ali","age":27,"email":"user@email.com"}` | `{ "message": "User added successfully." }` |
+| `POST /user` with the same email | `{ "message": "Email already exists." }` |
+| `PATCH /user/1` `{"age":30}` | `{ "message": "User age updated successfully." }` |
+| `DELETE /user/99` | `{ "message": "User ID not found." }` |
+| `GET /user/getByName?name=ali` | `{ "id": 1, "name": "ali", "age": 30, "email": "user@email.com" }` |
+| `GET /user/filter?minAge=50` | `{ "message": "no user found" }` |
+| `GET /user/99` | `{ "message": "User not found." }` |
+
+</details>
+
+### 🏆 Bonus
+
+[`assignment3/bonus.js`](assignment3/bonus.js): **Longest Common Prefix** (LeetCode 14). It starts from the first word and trims the prefix until every word starts with it.
+
+---
+
 ## 🚀 Getting started
 
 ### 📋 Prerequisites
@@ -159,7 +225,12 @@ git clone https://github.com/MohamedFouad99/nodejs-practice.git
 cd nodejs-practice
 ```
 
-No `npm install` is needed. The project uses only Node's built-in modules.
+Assignments 1 and 2 use only Node's built-in modules, so they need no `npm install`. Assignment 3 uses Express:
+
+```bash
+cd assignment3/part2
+npm install
+```
 
 ### ▶️ Running
 
@@ -177,9 +248,16 @@ node assignment2/bonus.js
 # 🌐 Assignment 2, part 2: start the API
 cd assignment2/part2
 npm start
+
+# 🏆 Assignment 3 bonus
+node assignment3/bonus.js
+
+# 🚂 Assignment 3, part 2: start the Express API
+cd assignment3/part2
+npm start
 ```
 
-The server runs at 👉 **http://localhost:3000**
+Both servers run at 👉 **http://localhost:3000**, so run one at a time.
 
 ---
 
@@ -187,11 +265,34 @@ The server runs at 👉 **http://localhost:3000**
 
 ### 📮 Postman
 
+#### Assignment 2 (`http` module)
+
 Every endpoint is in a ready-made Postman collection:
 
 [![Run in Postman](https://img.shields.io/badge/Open_in-Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)](https://www.postman.com/telecoms-operator-53572826/nodejs-assignment/collection/17281365-a1c128ae-ee5f-4c7c-9b69-dc0e8936a92b?action=share&source=copy-link&creator=17281365)
 
+#### Assignment 3 (Express)
+
+[![Run in Postman](https://img.shields.io/badge/Open_in-Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)](https://www.postman.com/telecoms-operator-53572826/nodejs-assignment/collection/urspcfv/assignment-3-users-crud-express)
+
+1. Start the server with `npm start` in `assignment3/part2`.
+2. Run the requests from top to bottom. The `{{baseUrl}}` variable is set to `http://localhost:3000`.
+
+| # | Request | Method | URL |
+|:-:|---------|:------:|-----|
+| 1 | Add User | `POST` | `/user` |
+| 2 | Add User (Duplicate Email) | `POST` | `/user` |
+| 3 | Get All Users | `GET` | `/user` |
+| 4 | Get User By ID | `GET` | `/user/1` |
+| 5 | Get User By Name | `GET` | `/user/getByName?name=ali` |
+| 6 | Filter Users By Min Age | `GET` | `/user/filter?minAge=25` |
+| 7 | Update User | `PATCH` | `/user/1` |
+| 8 | Delete User By Params | `DELETE` | `/user/1` |
+| 9 | Delete User By Body | `DELETE` | `/user` with `{ "id": 1 }` |
+
 ### 💻 cURL
+
+The same commands work for both APIs; the Assignment 3 extras are at the end.
 
 ```bash
 # Get all users
@@ -209,6 +310,13 @@ curl -X PATCH http://localhost:3000/user/1 \
 
 # Delete a user
 curl -X DELETE http://localhost:3000/user/1
+
+# Assignment 3 only: delete by body, search by name, filter by age
+curl -X DELETE http://localhost:3000/user \
+  -H "Content-Type: application/json" \
+  -d '{"id":1}'
+curl "http://localhost:3000/user/getByName?name=Ali"
+curl "http://localhost:3000/user/filter?minAge=25"
 ```
 
 ---
