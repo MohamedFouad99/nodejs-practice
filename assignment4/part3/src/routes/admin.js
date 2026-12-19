@@ -58,7 +58,9 @@ router.post("/store-manager/grant-delete-sales", async (req, res) => {
 // GET /admin/store-manager/grants → show the user's current permissions (extra, to check Q14–Q16)
 router.get("/store-manager/grants", async (req, res) => {
     const [rows] = await pool.query("SHOW GRANTS FOR ?@?", [MANAGER, MANAGER_HOST]);
-    return res.json(rows.map((row) => Object.values(row)[0]));
+    // MariaDB adds "IDENTIFIED BY PASSWORD '<hash>'": leave the hash out of the response
+    const grants = rows.map((row) => Object.values(row)[0].replace(/ IDENTIFIED BY PASSWORD '[^']*'/, ""));
+    return res.json(grants);
 });
 
 module.exports = router;

@@ -295,6 +295,21 @@ On start the server creates the `retail_store` database and the `Suppliers`, `Pr
 4. Send the requests from Postman, then click a table in phpMyAdmin (or refresh it) to see the rows change.
 5. To check Q14–Q16, open the **User accounts** tab and look at `store_manager`, or run [`sql/store_manager.sql`](assignment4/part3/sql/store_manager.sql) in the **SQL** tab.
 
+<details>
+<summary>🍎 On a Mac without XAMPP (Homebrew)</summary>
+
+XAMPP for macOS is Intel-only and fails Gatekeeper, so on Apple Silicon the same parts come from Homebrew: MariaDB (the database inside XAMPP) and phpMyAdmin.
+
+```bash
+brew install mariadb php phpmyadmin
+brew services start mariadb
+php -S 127.0.0.1:8080 -t /opt/homebrew/share/phpmyadmin
+```
+
+Then open 👉 **http://127.0.0.1:8080**. To match XAMPP, `root` logs in with no password from this machine only, and phpMyAdmin logs in as `root` automatically (`auth_type = 'config'` in `/opt/homebrew/etc/phpmyadmin.config.inc.php`).
+
+</details>
+
 > 💡 Any `.sql` file here can be pasted into phpMyAdmin's **SQL** tab or loaded from the **Import** tab, including the Part 2 [`schema.sql`](assignment4/part2/schema.sql).
 
 ### 🏆 Bonus
