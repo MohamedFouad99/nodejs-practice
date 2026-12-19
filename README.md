@@ -2,11 +2,12 @@
 
 # 🟢 Node.js Practice
 
-**Node.js and JavaScript assignments, from language basics and Node internals to REST APIs built on the core `http` module and on Express.js.**
+**Node.js and JavaScript assignments, from language basics and Node internals to REST APIs built on the core `http` module, on Express.js, and on MySQL.**
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
 
 </div>
@@ -19,6 +20,7 @@
 - [🧩 Assignment 1: JavaScript fundamentals](#-assignment-1-javascript-fundamentals)
 - [⚙️ Assignment 2: Node.js core modules and an HTTP API](#️-assignment-2-nodejs-core-modules-and-an-http-api)
 - [🚂 Assignment 3: Node internals and an Express CRUD API](#-assignment-3-node-internals-and-an-express-crud-api)
+- [🐬 Assignment 4: ERD, schema mapping and a MySQL REST API](#-assignment-4-erd-schema-mapping-and-a-mysql-rest-api)
 - [🚀 Getting started](#-getting-started)
 - [🧪 Testing the API](#-testing-the-api)
 
@@ -45,6 +47,14 @@ nodejs-practice/
 │   │   ├── server.js   # 🚂 CRUD API on Express 5
 │   │   └── users.json  # 💾 File-based "database"
 │   └── bonus.js        # 🏆 LeetCode: Longest Common Prefix
+├── 📂 assignment4/
+│   ├── part1/          # 🗺️ ERD for Musicana Records (erd.md, erd.svg)
+│   ├── part2/          # 🧱 ERD → relational schema (schema.md, schema.svg, schema.sql)
+│   ├── part3/
+│   │   ├── src/        # 🐬 Retail store API on Express 5 + mysql2
+│   │   ├── sql/        # 📜 All queries + the store_manager script
+│   │   └── postman_collection.json
+│   └── bonus.txt       # 🏆 LeetCode 1581 (SQL)
 └── package.json
 ```
 
@@ -212,11 +222,93 @@ A REST API built with **Express 5**. Every request reads and writes [`users.json
 
 ---
 
+## 🐬 Assignment 4: ERD, schema mapping and a MySQL REST API
+
+### 🗺️ Part 1: ERD
+
+📄 [`assignment4/part1/erd.md`](assignment4/part1/erd.md)
+
+A Chen-notation ERD for **Musicana Records**: `Musician`, `Instrument`, `Album` and `Song`, linked by **Plays** (M:N), **Performs** (M:N), **Contains** (1:N) and **Produces** (1:N).
+
+### 🧱 Part 2: Schema mapping
+
+📄 [`assignment4/part2/schema.md`](assignment4/part2/schema.md)
+
+The `User – Own – Product` ERD mapped to `Users`, `UserPhones` (multi-valued `phone`) and `Products` (FK `userId`, since **Own** is 1:N). SQL in [`schema.sql`](assignment4/part2/schema.sql).
+
+### 🌐 Part 3: Retail store API (Express 5 + MySQL)
+
+📄 [`assignment4/part3/src/`](assignment4/part3/src/)
+
+On start the server creates the `retail_store` database and the `Suppliers`, `Products` and `Sales` tables (Q1), then listens on port 3000. Every SQL statement is also collected in [`sql/queries.sql`](assignment4/part3/sql/queries.sql).
+
+| Q | Method | Endpoint | Description |
+|:-:|:------:|----------|-------------|
+| 2 | 🟡 `POST` | `/products` | Create a product |
+| 2 | 🟢 `GET` | `/products` | Get all products |
+| 2 | 🟢 `GET` | `/products/:id` | Get a product by ID |
+| 2 | 🔵 `PATCH` | `/products/:id` | Update a product |
+| 2 | 🔴 `DELETE` | `/products/:id` | Delete a product |
+| 3 | 🟡 `POST` | `/suppliers` | Create a supplier |
+| 3 | 🟢 `GET` | `/suppliers` | Get all suppliers |
+| 3 | 🔵 `PATCH` | `/suppliers/:id` | Update a supplier |
+| 3 | 🔴 `DELETE` | `/suppliers/:id` | Delete a supplier |
+| 4 | 🟡 `POST` | `/sales` | Record a sale (takes the units out of stock) |
+| 4 | 🟢 `GET` | `/sales` | Get all sales |
+| 4 | 🟢 `GET` | `/sales/product/:productId` | Get the sales of one product |
+| 5 | 🟡 `POST` | `/schema/products/category` | Add a `Category` column |
+| 5 | 🔴 `DELETE` | `/schema/products/category` | Remove the `Category` column |
+| 5 | 🔵 `PATCH` | `/schema/suppliers/contact-number` | `ContactNumber` → `VARCHAR(15)` |
+| 5 | 🔵 `PATCH` | `/schema/products/product-name` | `ProductName` → `NOT NULL` |
+| 6 | 🟡 `POST` | `/data/seed` | Insert FreshFoods, Milk, Bread, Eggs and the Milk sale |
+| 7 | 🔵 `PATCH` | `/data/bread/price` | Set Bread's price to 25.00 |
+| 8 | 🔴 `DELETE` | `/data/eggs` | Delete Eggs |
+| 9 | 🟢 `GET` | `/reports/total-sold` | Total quantity sold per product (`SUM`) |
+| 10 | 🟢 `GET` | `/reports/highest-stock` | Product with the highest stock (`MAX`) |
+| 11 | 🟢 `GET` | `/reports/suppliers-starting-with-f` | Suppliers whose names start with F (`LIKE`) |
+| 12 | 🟢 `GET` | `/reports/never-sold` | Products never sold (`LEFT JOIN … IS NULL`) |
+| 13 | 🟢 `GET` | `/reports/sales-details` | Sales with product names (`JOIN`) |
+| 14 | 🟡 `POST` | `/admin/store-manager` | Create `store_manager` with SELECT, INSERT, UPDATE |
+| 15 | 🟡 `POST` | `/admin/store-manager/revoke-update` | Revoke UPDATE |
+| 16 | 🟡 `POST` | `/admin/store-manager/grant-delete-sales` | Grant DELETE on `Sales` only |
+
+**📝 Notes**
+
+- Request bodies use the column names, e.g. `{"ProductName":"Milk","Price":15,"StockQuantity":50,"SupplierID":1}`.
+- `/admin` endpoints need the `x-admin-key` header to match `ADMIN_KEY` in `.env`; with no key set they are off. The same steps are in [`sql/store_manager.sql`](assignment4/part3/sql/store_manager.sql).
+- Deleting a supplier keeps its products (`SupplierID` becomes `NULL`); deleting a product deletes its sales.
+- Running a schema change twice (e.g. adding `Category` again) returns `409`.
+
+### 🐘 Running it with XAMPP and phpMyAdmin
+
+1. Open the **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL**.
+2. Start the API. `.env.example` already matches XAMPP (user `root`, no password, port `3306`):
+
+   ```bash
+   cd assignment4/part3
+   npm install
+   cp .env.example .env
+   npm start
+   ```
+
+3. Open 👉 **http://localhost/phpmyadmin**. The `retail_store` database now shows in the left sidebar, with the `Products`, `Sales` and `Suppliers` tables (Windows shows their names in lowercase).
+4. Send the requests from Postman, then click a table in phpMyAdmin (or refresh it) to see the rows change.
+5. To check Q14–Q16, open the **User accounts** tab and look at `store_manager`, or run [`sql/store_manager.sql`](assignment4/part3/sql/store_manager.sql) in the **SQL** tab.
+
+> 💡 Any `.sql` file here can be pasted into phpMyAdmin's **SQL** tab or loaded from the **Import** tab, including the Part 2 [`schema.sql`](assignment4/part2/schema.sql).
+
+### 🏆 Bonus
+
+[`assignment4/bonus.txt`](assignment4/bonus.txt): **Customer Who Visited but Did Not Make Any Transactions** (LeetCode 1581), with a `LEFT JOIN` and `IS NULL`.
+
+---
+
 ## 🚀 Getting started
 
 ### 📋 Prerequisites
 
 - [Node.js](https://nodejs.org/) 18 or later
+- For Assignment 4: [XAMPP](https://www.apachefriends.org/) (MariaDB + phpMyAdmin), or MySQL 8
 
 ### 📥 Installation
 
@@ -230,6 +322,14 @@ Assignments 1 and 2 use only Node's built-in modules, so they need no `npm insta
 ```bash
 cd assignment3/part2
 npm install
+```
+
+Assignment 4 uses Express and mysql2. Copy `.env.example` to `.env` and set your MySQL user and password:
+
+```bash
+cd assignment4/part3
+npm install
+cp .env.example .env
 ```
 
 ### ▶️ Running
@@ -255,9 +355,13 @@ node assignment3/bonus.js
 # 🚂 Assignment 3, part 2: start the Express API
 cd assignment3/part2
 npm start
+
+# 🐬 Assignment 4, part 3: start the MySQL API (MySQL must be running)
+cd assignment4/part3
+npm start
 ```
 
-Both servers run at 👉 **http://localhost:3000**, so run one at a time.
+All servers run at 👉 **http://localhost:3000**, so run one at a time.
 
 ---
 
@@ -289,6 +393,10 @@ Every endpoint is in a ready-made Postman collection:
 | 7 | Update User | `PATCH` | `/user/1` |
 | 8 | Delete User By Params | `DELETE` | `/user/1` |
 | 9 | Delete User By Body | `DELETE` | `/user` with `{ "id": 1 }` |
+
+#### Assignment 4 (Express + MySQL)
+
+Import [`assignment4/part3/postman_collection.json`](assignment4/part3/postman_collection.json) into Postman. Run **Insert sample data** first; set the `adminKey` collection variable for the admin requests.
 
 ### 💻 cURL
 

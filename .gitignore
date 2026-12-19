@@ -2,3 +2,6 @@
 /graft/
 
 node_modules/
+
+# Local secrets (DB password, admin key)
+.env
