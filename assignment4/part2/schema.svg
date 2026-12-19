@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="960" height="420" fill="#ffffff"/>
+  <text x="20" y="34" font-size="20" font-weight="bold" fill="#1f2937">Relational schema (mapped from the User – Own – Product ERD)</text>
+
+  <!-- Users -->
+  <g transform="translate(40, 70)">
+    <rect width="250" height="230" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+    <rect width="250" height="34" fill="#1e3a8a"/>
+    <text x="125" y="23" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">Users</text>
+    <g fill="#111827">
+      <text x="12" y="60"><tspan font-weight="bold" fill="#b45309">PK</tspan>  id</text>
+      <text x="12" y="88"><tspan font-weight="bold" fill="#7c3aed">UQ</tspan>  email</text>
+      <text x="12" y="116">firstName</text>
+      <text x="12" y="144">lastName</text>
+      <text x="12" y="172">role</text>
+      <text x="12" y="200">password</text>
+    </g>
+    <g fill="#6b7280" font-size="12" text-anchor="end">
+      <text x="238" y="60">INT</text>
+      <text x="238" y="88">VARCHAR(255)</text>
+      <text x="238" y="116">VARCHAR(50)</text>
+      <text x="238" y="144">VARCHAR(50)</text>
+      <text x="238" y="172">ENUM</text>
+      <text x="238" y="200">VARCHAR(255)</text>
+    </g>
+  </g>
+
+  <!-- UserPhones -->
+  <g transform="translate(40, 320)">
+    <rect width="250" height="90" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+    <rect width="250" height="34" fill="#1e3a8a"/>
+    <text x="125" y="23" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">UserPhones</text>
+    <text x="12" y="58" fill="#111827"><tspan font-weight="bold" fill="#b45309">PK</tspan> <tspan font-weight="bold" fill="#0f766e">FK</tspan>  userId</text>
+    <text x="12" y="82" fill="#111827"><tspan font-weight="bold" fill="#b45309">PK</tspan>  phone</text>
+    <g fill="#6b7280" font-size="12" text-anchor="end">
+      <text x="238" y="58">INT</text>
+      <text x="238" y="82">VARCHAR(20)</text>
+    </g>
+  </g>
+
+  <!-- Products -->
+  <g transform="translate(620, 70)">
+    <rect width="290" height="230" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+    <rect width="290" height="34" fill="#1e3a8a"/>
+    <text x="145" y="23" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16">Products</text>
+    <g fill="#111827">
+      <text x="12" y="60"><tspan font-weight="bold" fill="#b45309">PK</tspan>  id</text>
+      <text x="12" y="88">name</text>
+      <text x="12" y="116">price</text>
+      <text x="12" y="144">stock</text>
+      <text x="12" y="172">isDeleted</text>
+      <text x="12" y="200"><tspan font-weight="bold" fill="#0f766e">FK</tspan>  userId → Users.id</text>
+    </g>
+    <g fill="#6b7280" font-size="12" text-anchor="end">
+      <text x="278" y="60">INT</text>
+      <text x="278" y="88">VARCHAR(255)</text>
+      <text x="278" y="116">DECIMAL(10,2)</text>
+      <text x="278" y="144">INT</text>
+      <text x="278" y="172">BOOLEAN</text>
+      <text x="278" y="200">INT</text>
+    </g>
+  </g>
+
+  <!-- Users 1 —— N Products (Own) -->
+  <g stroke="#111827" stroke-width="1.6" fill="none">
+    <line x1="290" y1="126" x2="620" y2="266"/>
+    <!-- "one" bar at the Users end -->
+    <line x1="306" y1="120" x2="298" y2="138"/>
+    <!-- crow's foot at the Products end -->
+    <line x1="620" y1="266" x2="596" y2="244"/>
+    <line x1="620" y1="266" x2="590" y2="266"/>
+    <line x1="620" y1="266" x2="602" y2="250"/>
+  </g>
+  <text x="430" y="172" fill="#166534" font-weight="bold" transform="rotate(23 430 172)">Own (1 : N)</text>
+
+  <!-- Users 1 —— N UserPhones -->
+  <g stroke="#111827" stroke-width="1.6" fill="none">
+    <line x1="165" y1="300" x2="165" y2="320"/>
+    <line x1="155" y1="305" x2="175" y2="305"/>
+    <line x1="165" y1="320" x2="155" y2="310"/>
+    <line x1="165" y1="320" x2="175" y2="310"/>
+  </g>
+
+  <text x="330" y="360" fill="#374151" font-size="13">phone is multi-valued, so it gets its own table.</text>
+  <text x="330" y="382" fill="#374151" font-size="13">userName (firstName, lastName) is composite, so it is flattened.</text>
+  <text x="330" y="404" fill="#374151" font-size="13">Own is 1 : N, so the FK userId goes on the N side (Products).</text>
+</svg>
